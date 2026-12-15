@@ -1,27 +1,40 @@
 #version 330 core
 layout (triangles) in;
-layout (line_strip, max_vertices = 6) out;
+layout (triangle_strip, max_vertices = 3) out;
 
 in VS_OUT {
-    vec3 normal;
+    vec2 texCoords;
 } gs_in[];
 
-const float MAGNITUDE = 0.2;
+out vec2 TexCoords; 
 
-uniform mat4 projection;
+uniform float time;
 
-void GenerateLine(int index)
+vec4 explode(vec4 position, vec3 normal)
 {
-    gl_Position = projection * gl_in[index].gl_Position;
-    EmitVertex();
-    gl_Position = projection * (gl_in[index].gl_Position + vec4(gs_in[index].normal, 0.0) * MAGNITUDE);
-    EmitVertex();
-    EndPrimitive();
+    float magnitude = 2.0;
+    vec3 direction = normal * ((sin(time) + 1.0) / 2.0) * magnitude; 
+    return position + vec4(direction, 0.0);
 }
 
-void main()
+vec3 GetNormal()
 {
-    GenerateLine(0); // first vertex normal
-    GenerateLine(1); // second vertex normal
-    GenerateLine(2); // third vertex normal
+    vec3 a = vec3(gl_in[0].gl_Position) - vec3(gl_in[1].gl_Position);
+    vec3 b = vec3(gl_in[2].gl_Position) - vec3(gl_in[1].gl_Position);
+    return normalize(cross(a, b));
+}
+
+void main() {    
+    vec3 normal = GetNormal();
+
+    gl_Position = explode(gl_in[0].gl_Position, normal);
+    TexCoords = gs_in[0].texCoords;
+    EmitVertex();
+    gl_Position = explode(gl_in[1].gl_Position, normal);
+    TexCoords = gs_in[1].texCoords;
+    EmitVertex();
+    gl_Position = explode(gl_in[2].gl_Position, normal);
+    TexCoords = gs_in[2].texCoords;
+    EmitVertex();
+    EndPrimitive();
 }

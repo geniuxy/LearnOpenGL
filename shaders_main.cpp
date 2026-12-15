@@ -72,11 +72,9 @@ int main()
     // glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
     // glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
 
-    Shader shader("shader.vs", "shader.fs");
-    Shader normalShader("shader_normal.vs", "shader_normal.fs", "shader.gs");
+    Shader shader("shader.vs", "shader.fs", "shader.gs");
 
-    stbi_set_flip_vertically_on_load(true);
-    Model backpack("resources/objects/backpack/backpack.obj");
+    Model nanosuit("resources/objects/nanosuit/nanosuit.obj"); 
 
     while (!glfwWindowShouldClose(window))
     {
@@ -93,7 +91,7 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
         // configure transformation matrices
-        glm::mat4 projection = glm::perspective(glm::radians(45.0f), (float)SCR_WIDTH / (float)SCR_HEIGHT, 1.0f, 100.0f);
+        glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT, 1.0f, 100.0f);
         glm::mat4 view = camera.GetViewMatrix();;
         glm::mat4 model = glm::mat4(1.0f);
         shader.Use();
@@ -101,16 +99,11 @@ int main()
         shader.SetMat4("view", view);
         shader.SetMat4("model", model);
 
-        // draw model as usual
-        backpack.Draw(shader);
+        // add time component to geometry shader in the form of a uniform
+        shader.SetFloat("time", static_cast<float>(glfwGetTime()));
 
-        // then draw model with normal visualizing geometry shader
-        normalShader.Use();
-        normalShader.SetMat4("projection", projection);
-        normalShader.SetMat4("view", view);
-        normalShader.SetMat4("model", model);
-
-        backpack.Draw(normalShader);
+        // draw model
+        nanosuit.Draw(shader);
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
